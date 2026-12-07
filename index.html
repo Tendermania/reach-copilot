@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reach Copilot</title>
+<meta name="claude:search" content="A social media marketing strategy workspace. Pick a niche (motion graphics by default), choose platforms, and slide between virality and trust to generate content ideas, lead funnels, trust-building plans, audience personas and a weekly calendar. Includes brand identity inputs, an AI strategy advisor and saved ideas. Clean SaaS dashboard look, similar to outreach and sales copilot tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: fixed left nav, niche bar on top, one card-based workspace. 8px spacing grid. */
+:root{
+  --bg:#f5f6fb; --surface:#ffffff; --ink:#151a2d; --muted:#667085; --line:#e6e8f1;
+  --accent:#5a4df0; --accent-ink:#ffffff; --accent-soft:#eeecfe; --soft:#f3f4fa;
+  --vir:#e8590c; --vir-soft:#fff0e6; --trust:#0d8f82; --trust-soft:#e3f6f3;
+  --good:#12805c; --warn:#b45309; --warn-soft:#fff4e0; --bad:#c0362c;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:0 1px 2px rgba(21,26,45,.05),0 4px 16px rgba(21,26,45,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1220; --surface:#171b2e; --ink:#eceef8; --muted:#9aa2bd; --line:#262c47;
+    --accent:#8b82ff; --accent-ink:#0f1220; --accent-soft:#252248; --soft:#1d2238;
+    --vir:#ff8a4c; --vir-soft:#33201a; --trust:#3dd3c1; --trust-soft:#13302f;
+    --good:#4ad6a0; --warn:#f5b24a; --warn-soft:#33281a; --bad:#ff7b70;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1220; --surface:#171b2e; --ink:#eceef8; --muted:#9aa2bd; --line:#262c47;
+  --accent:#8b82ff; --accent-ink:#0f1220; --accent-soft:#252248; --soft:#1d2238;
+  --vir:#ff8a4c; --vir-soft:#33201a; --trust:#3dd3c1; --trust-soft:#13302f;
+  --good:#4ad6a0; --warn:#f5b24a; --warn-soft:#33281a; --bad:#ff7b70;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:17px;line-height:1.3;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:15px;line-height:1.35;font-weight:700;text-wrap:balance}
+h4{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:24px}
+.logo{display:flex;align-items:center;gap:12px;padding:0 8px}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#9b6bff);display:grid;place-items:center;color:#fff;flex:none}
+.logo b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.logo span{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:600;text-align:left}
+.nav button svg{flex:none}
+.nav button:hover{background:var(--soft);color:var(--ink)}
+.nav button[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.nav .count{margin-left:auto;font-size:11.5px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:1px 8px}
+.side-card{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--soft);display:flex;flex-direction:column;gap:12px}
+.side-card p{font-size:12.5px;color:var(--muted)}
+
+.main{padding:28px 32px 56px;min-width:0}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top p{color:var(--muted);margin-top:4px;max-width:62ch}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.on{background:var(--good)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);min-width:0}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.card-head p{color:var(--muted);margin-top:4px;max-width:60ch}
+.stack{display:flex;flex-direction:column;gap:20px}
+.stack-sm{display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.grid-2{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.split{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+label.lab,.lab{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:7px 14px;font-weight:600;font-size:13px;line-height:1.2}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chip .dot{width:9px;height:9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 16px;font-weight:700;font-size:13px;line-height:1.2;min-height:38px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn.sm{padding:6px 12px;min-height:32px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px;min-height:40px;line-height:1.4}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+input[type=color]{width:100%;height:40px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.field{display:flex;flex-direction:column;min-width:0}
+.field>.lab{margin-bottom:8px}
+.form-grid{display:grid;gap:20px 16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-grid .full{grid-column:1/-1}
+
+/* sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;padding:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--track,var(--line))}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--track,var(--line))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.hero-slider{--track:linear-gradient(90deg,var(--vir),#c9a227 50%,var(--trust))}
+.mix-box{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--soft);display:flex;flex-direction:column;gap:16px}
+.mix-ends{display:flex;justify-content:space-between;gap:16px}
+.mix-end{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mix-end.r{text-align:right;align-items:flex-end}
+.mix-end b{font-size:22px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.mix-end span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.mix-end.v b,.mix-end.v span{color:var(--vir)}
+.mix-end.t b,.mix-end.t span{color:var(--trust)}
+.mix-desc{font-size:13.5px;color:var(--muted)}
+.two-sliders{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.s-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+
+/* niche bar */
+.niche-bar{display:flex;flex-direction:column;gap:12px;padding:16px 20px}
+.niche-bar .chips{gap:8px}
+
+/* idea card */
+.idea{display:flex;flex-direction:column;gap:16px;padding:20px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--muted);line-height:1.5}
+.tag.src{margin-left:auto;background:var(--accent-soft);color:var(--accent)}
+.hook{background:var(--accent-soft);border-radius:12px;padding:12px 16px}
+.hook .lab{color:var(--accent);margin-bottom:4px}
+.hook p{font-weight:700;font-size:14.5px;line-height:1.45}
+.beats{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.beats li{padding-left:2px}
+.kv{display:flex;flex-direction:column;gap:2px}
+.kv .lab{margin-bottom:0}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:auto}
+.meter{display:flex;flex-direction:column;gap:6px}
+.meter-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.meter.v .meter-top{color:var(--vir)} .meter.v .bar i{background:var(--vir)}
+.meter.t .meter-top{color:var(--trust)} .meter.t .bar i{background:var(--trust)}
+.idea-foot{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.results-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* platform meta */
+.meta-card{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--surface)}
+.meta-card dl{margin:0;display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 12px;font-size:13px}
+.meta-card dt{color:var(--muted);font-weight:600}
+.meta-card dd{margin:0}
+.meta-card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+
+/* funnel */
+.f-row{display:grid;grid-template-columns:130px minmax(0,1fr) 90px;gap:16px;align-items:center}
+.f-track{display:flex;justify-content:center}
+.f-bar{height:32px;border-radius:8px;background:linear-gradient(90deg,var(--accent),#9b6bff);min-width:8px}
+.f-val{text-align:right;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.f-name{font-weight:700}
+.f-name small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.rates{display:grid;gap:16px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.stage-head{display:flex;align-items:center;gap:12px}
+.stage-num{width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.mini{border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.mini b{font-size:13.5px;line-height:1.4}
+.mini span{font-size:12.5px;color:var(--muted)}
+
+/* trust */
+.score{display:flex;align-items:center;gap:20px}
+.ring{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--trust) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center;flex:none}
+.ring span{width:74px;height:74px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.mixrow{display:grid;grid-template-columns:110px minmax(0,1fr) 84px;gap:12px;align-items:center;font-size:13px}
+.mixrow .bar{position:relative;height:10px}
+.mixrow .bar b{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--ink)}
+.check{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:none}
+.check label{cursor:pointer}
+
+/* plan */
+.day{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border-bottom:0;padding-bottom:0}
+.day:first-child{padding-top:0}
+.day-name{font-weight:800}
+.day-name small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+
+/* persona */
+.persona{display:flex;flex-direction:column;gap:16px}
+.avatar{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;flex:none}
+.persona ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:16px}
+.msgs{height:440px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 4px 4px 0}
+.msg{max-width:88%;padding:12px 16px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.composer{display:flex;gap:12px;align-items:flex-end}
+.composer textarea{min-height:44px;height:44px;resize:none}
+.finding{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.finding:last-child{border-bottom:0;padding-bottom:0}
+.finding:first-child{padding-top:0}
+.sev{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+.sev.warn{background:var(--warn)} .sev.ok{background:var(--good)} .sev.info{background:var(--accent)}
+.brief{white-space:pre-wrap;font-size:13px;background:var(--soft);border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.sticky{position:sticky;top:24px}
+.swatches{display:flex;gap:8px}
+.swatches i{width:28px;height:28px;border-radius:8px;border:1px solid var(--line)}
+.empty{text-align:center;padding:40px 16px;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.toast.show{opacity:1}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.toast{transition:none}}
+
+@media (max-width:1040px){
+  .split{grid-template-columns:minmax(0,1fr)}
+  .sticky{position:static}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;gap:16px;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .logo{flex:none}.logo span{display:none}
+  .nav{flex-direction:row;overflow-x:auto;flex:1;min-width:0;gap:4px;padding-bottom:2px}
+  .nav button{width:auto;white-space:nowrap;padding:8px 12px}
+  .side-card{display:none}
+  .main{padding:20px 16px 48px}
+}
+@media (max-width:640px){
+  .grid-2,.form-grid,.two-sliders{grid-template-columns:minmax(0,1fr)}
+  .rates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .f-row{grid-template-columns:96px minmax(0,1fr) 64px;gap:12px}
+  .day{grid-template-columns:56px minmax(0,1fr)}
+  .day .day-act{grid-column:2}
+  .card{padding:20px 16px}
+  .mix-end b{font-size:18px}
+  .mixrow{grid-template-columns:90px minmax(0,1fr) 72px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+      <div><b>Reach Copilot</b><span>Social growth studio</span></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <div class="side-card" id="side-card"></div>
+  </aside>
+  <main class="main">
+    <div class="wrap">
+      <header class="top">
+        <div><h1 id="title"></h1><p id="sub"></p></div>
+        <span class="pill" id="ai-pill"><i class="dot"></i><span>Checking AI</span></span>
+      </header>
+      <section class="card niche-bar" aria-label="Niche">
+        <div class="row between"><span class="lab" style="margin:0">Niche</span><span class="small muted" id="niche-note"></span></div>
+        <div class="chips" id="niche-chips"></div>
+        <div id="custom-niche"></div>
+      </section>
+      <div id="view"></div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const NICHES={
+motion:{label:'Motion Graphics',service:'motion design',deliverable:'explainer animation',tool:'After Effects',client:'startup founders',result:'2x watch time',pains:['static ads that get scrolled past','explainer videos that feel generic','animation timelines that drag for weeks'],roles:['SaaS founder','Marketing manager','Creative director'],magnets:['Free pack of 10 animated icons','Explainer script template','Motion brief checklist']},
+video:{label:'Video Editing',service:'video editing',deliverable:'short-form edit',tool:'Premiere Pro',client:'creators and coaches',result:'3x audience retention',pains:['videos that lose viewers in 3 seconds','weeks of raw footage nobody edits','inconsistent posting'],roles:['Full-time creator','Coach with a course','Podcast host'],magnets:['Hook swipe file','Caption style presets','Edit turnaround checklist']},
+design:{label:'Brand Design',service:'brand design',deliverable:'brand identity kit',tool:'Figma',client:'early-stage founders',result:'a brand people remember',pains:['a logo that looks like everyone else','inconsistent visuals across channels','no brand guidelines'],roles:['Founder','Head of marketing','Agency owner'],magnets:['Brand audit scorecard','Color and type starter kit','Brand brief template']},
+fitness:{label:'Fitness Coaching',service:'online coaching',deliverable:'12-week program',tool:'a training app',client:'busy professionals',result:'visible results in 8 weeks',pains:['plans that fall apart after week two','no time to train','confusing nutrition advice'],roles:['Desk-bound professional','New parent','Returning lifter'],magnets:['7-day starter plan','Meal prep checklist','Form check video guide']},
+saas:{label:'B2B SaaS',service:'B2B software',deliverable:'product demo',tool:'your product',client:'operations leaders',result:'40% faster onboarding',pains:['long sales cycles','buyers who do not understand the product','churn after onboarding'],roles:['Operations lead','Founder-CEO','Growth marketer'],magnets:['ROI calculator','Implementation checklist','Buyer comparison guide']},
+realestate:{label:'Real Estate',service:'real estate',deliverable:'listing tour',tool:'a drone',client:'first-time buyers',result:'offers in 7 days',pains:['listings that sit for weeks','buyers who feel lost in the process','low-quality leads'],roles:['First-time buyer','Seller upgrading','Investor'],magnets:['Buyer checklist','Neighborhood guide','Offer strategy call']},
+ecom:{label:'E-commerce',service:'ecommerce',deliverable:'product ad',tool:'Shopify',client:'DTC brand owners',result:'lower cost per purchase',pains:['rising ad costs','ads nobody finishes watching','low repeat purchase rate'],roles:['DTC founder','Media buyer','Brand manager'],magnets:['Ad creative swipe file','Launch checklist','UGC brief template']},
+finance:{label:'Personal Finance',service:'personal finance',deliverable:'money plan',tool:'a budget sheet',client:'young professionals',result:'$10k saved in a year',pains:['no idea where money goes','debt that never shrinks','investing fear'],roles:['Early-career professional','Freelancer','Couple merging finances'],magnets:['Budget template','Debt payoff calculator','First-investment guide']},
+photo:{label:'Photography',service:'photography',deliverable:'photo shoot',tool:'a mirrorless camera',client:'couples planning a wedding',result:'photos they keep for life',pains:['stiff posed photos','unclear pricing','last-minute bookings'],roles:['Engaged couple','Parent','Small brand owner'],magnets:['Shot list template','Pricing guide','What to wear guide']},
+copy:{label:'Copywriting',service:'copywriting',deliverable:'landing page',tool:'a swipe file',client:'agency owners',result:'higher conversion',pains:['pages that get traffic but no sales','generic messaging','slow turnaround'],roles:['Agency owner','Founder','Marketing lead'],magnets:['Headline formulas','Landing page teardown','Messaging worksheet']}
+};
+const STAGES=['Attract','Engage','Capture','Convert'];
+const STAGE_INFO={
+Attract:{goal:'Get strangers to stop scrolling and watch to the end.',kpi:'3-second hold rate, average view duration, shares',where:'Short-form video: TikTok, Reels, Shorts'},
+Engage:{goal:'Turn viewers into followers who recognise your work.',kpi:'Follows, saves, comment depth, profile visits',where:'Reels, carousels, LinkedIn posts, Stories'},
+Capture:{goal:'Move interested people into DMs or onto your list.',kpi:'Lead magnet claims, keyword DM replies, email sign-ups',where:'Keyword CTAs, link in bio, pinned posts'},
+Convert:{goal:'Turn warm leads into booked calls and paid projects.',kpi:'Booked calls, proposals sent, close rate',where:'Case studies, pricing posts, testimonials, DMs'}
+};
+const STAGE_W={Attract:0,Engage:.25,Capture:.7,Convert:1};
+const MODE_W={edu:0,mix:.5,ent:1};
+const PILLARS=['Proof','Process','People','Perspective','Transparency'];
+const PILLAR_INFO={
+Proof:{d:'Show results other people can verify.',p:['A case study with the client\'s own words and one number','Before and after of a real {deliverable}','A results breakdown for {client}']},
+Process:{d:'Let people watch how the work gets made.',p:['A timelapse of your {service} workflow','What happens in week one of a {deliverable}','The tools you use in {tool} and why']},
+People:{d:'Put a face, voice and story behind the brand.',p:['Why you started and what almost made you quit','A day in the life working with {client}','The team or client behind a recent project']},
+Perspective:{d:'Take a clear stance that helps the right buyers self-select.',p:['A myth about {service} you disagree with','What you would do differently if {pain} were your problem','Three rules you refuse to break']},
+Transparency:{d:'Say the uncomfortable parts out loud.',p:['What a {deliverable} really costs and why','A project that went wrong and the fix','Who you are not the right fit for']}
+};
+const PL={
+linkedin:{n:'LinkedIn',c:'#0a66c2',fmt:'Native video (1:1 or 4:5), PDF carousels, text with a clip',len:'30 to 90 seconds',hook:'First two lines before "see more"',cad:'3 to 5 posts a week',lean:'Trust-led',sig:'Dwell time, meaningful comments, saves, reposts',tips:['Open with the insight, not the greeting','Reply to every comment in the first hour','Case studies and numbers beat trend formats']},
+instagram:{n:'Instagram',c:'#d6249f',fmt:'Reels (9:16), carousels, Stories for follow-up',len:'15 to 40 seconds',hook:'On-screen text in the first second',cad:'3 to 5 Reels a week plus Stories',lean:'Balanced',sig:'Shares and sends, saves, watch-through',tips:['Design for the send: one idea someone forwards to a friend','Use carousels for frameworks, Reels for reach','Keyword comment CTAs make DM lead capture easy']},
+tiktok:{n:'TikTok',c:'#14b8a6',fmt:'Vertical video (9:16) with native text',len:'15 to 45 seconds',hook:'Show the finished result in the first second',cad:'4 to 7 posts a week',lean:'Reach-led',sig:'Completion rate, rewatches, shares, search',tips:['Loop the last frame into the first','Answer comments with video replies','Say the keyword out loud for search']},
+youtube:{n:'YouTube Shorts',c:'#e11d48',fmt:'Shorts (9:16) plus long-form breakdowns',len:'Under 45 seconds for Shorts',hook:'A visual hook in the first second',cad:'3 to 5 Shorts a week',lean:'Balanced',sig:'Viewed vs swiped away, retention, subscribers from Shorts',tips:['Point Shorts to a longer video in the pinned comment','Series titles build habit viewing','Long-form builds the deepest trust']},
+x:{n:'X',c:'#475569',fmt:'Short clips, threads, quote posts',len:'Under 40 seconds or a 5 to 8 post thread',hook:'State the claim in the first line',cad:'1 to 3 posts a day',lean:'Reach-led',sig:'Replies, reposts, bookmarks, profile clicks',tips:['Post the process in a reply thread','Take a clear side in debates','Pin your best proof post']}
+};
+const ADAPT={
+linkedin:'Burned-in captions, 1:1 or 4:5 crop. State the insight in line one and put the clip below it.',
+instagram:'9:16 Reel under 30 seconds. On-screen hook in the first second and a save-worthy last frame.',
+tiktok:'9:16, open on the finished result. Native text, loop the last frame into the first.',
+youtube:'Short under 45 seconds. Visual hook at 0:01 and a pinned comment pointing to a longer breakdown.',
+x:'Clip under 40 seconds or a 5-post thread. Claim in the first line, process in the replies.'
+};
+const TONES={Bold:'Short sentences. Strong claims you can back up. No hedging.',Friendly:'Warm and conversational. Talk like a helpful friend.',Expert:'Precise and calm. Real terms and real numbers.',Playful:'Light, witty and a little self-aware.',Minimal:'Fewer words. Let the visuals carry the message.',Premium:'Understated and polished. Never shout.'};
+const ARCH=[
+{tag:'Decision maker',wants:'{result} without a long approval chain',fears:'Paying for work that does not move numbers',plat:['linkedin','youtube'],resp:['Case studies','Pricing clarity','Results breakdowns'],obj:'Can I trust you with my deadline and budget?',angle:'Lead with {result} and show the proof'},
+{tag:'Practitioner',wants:'Techniques they can copy today',fears:'Falling behind on trends and tools',plat:['instagram','tiktok'],resp:['Tutorials','Behind the scenes','Templates'],obj:'I can probably do this myself.',angle:'Teach one trick, then show where the pro workflow starts'},
+{tag:'Skeptic',wants:'A partner who has already solved {pain}',fears:'Vendors who overpromise and disappear',plat:['linkedin','x'],resp:['Process transparency','Testimonials','Honest failure stories'],obj:'I have been burned before.',angle:'Show your process and one project that went wrong'}
+];
+/* id,title,hook,format,beats,cta,virality,trust,stage,pillar,mode,platforms,only */
+const TPL=[
+['ba','Before and after reveal','This {deliverable} fixed {pain}. Watch the difference.','Split-screen reveal',['Open on the "before" for one second with the problem as on-screen text','Wipe to the "after" with a sound hit','Show one number: {result}'],'Comment "SEND" and I will show how it was done.',8,5,'Attract','Proof','edu',['tiktok','instagram','youtube','linkedin']],
+['myth','Myth buster','Stop doing this if you want {result}','Talking head with text overlays',['State the myth in three words on screen','Show why it fails with one visual example','Give the replacement rule'],'Follow for one {service} rule a day.',9,4,'Attract','Perspective','mix',['tiktok','instagram','x','linkedin']],
+['speed','60-second process speedrun','How I build a {deliverable} in 60 seconds','Timelapse with chapter labels',['Sped-up timelapse with step labels','Pause on the one decision that matters most','Reveal the finished result'],'Save this and send it to someone who needs it.',7,7,'Engage','Process','edu',['tiktok','instagram','youtube']],
+['case','Client case study','How {client} got {result} from one {deliverable}','Case study carousel or 60-second story',['The problem in the client\'s own words','What changed and why','The measurable result and what happened next'],'DM "CASE" to get the full breakdown.',4,9,'Convert','Proof','edu',['linkedin','youtube','instagram']],
+['mist','Five mistakes list','5 mistakes {client} make with {service}','Numbered carousel or fast list video',['Name each mistake with a one-line cost','Show the fix beside each mistake','Recap and offer a one-page checklist'],'Want the checklist? Comment "LIST".',7,6,'Attract','Perspective','edu',['linkedin','instagram','tiktok','x']],
+['bts','Behind the scenes','What goes into a {deliverable} you only see for 10 seconds','Screen recording with voiceover',['Show the messy middle, not the polish','Narrate one decision and its tradeoff','End on the polished version'],'Tell me which part to break down next.',5,8,'Engage','Process','mix',['instagram','youtube','linkedin','tiktok']],
+['price','Pricing transparency','What a {deliverable} really costs and why','Talking head with a simple price table',['Show the price range up front','Break down where the hours go','Explain what moves the price'],'Book a free scoping call. Link in bio.',5,9,'Convert','Transparency','edu',['linkedin','youtube','instagram']],
+['dayl','Day in the life','A day doing {service} for {client}','Vlog-style short',['Morning setup and one goal','One real problem and how you solve it','End of day: what shipped'],'Follow for the full week.',6,6,'Engage','People','ent',['tiktok','instagram','youtube']],
+['mag','Free resource giveaway','Free {deliverable} checklist. Comment to get it.','Value-packed short with keyword CTA',['Show the resource in the first second','Walk through two items from it','Give the keyword to comment'],'Comment "GUIDE" and I will send it to you.',7,5,'Capture','Proof','edu',['instagram','tiktok','linkedin','x']],
+['trend','Trend remix','{service}, but in the trending format','Trend remix with a niche twist',['Use the trending structure and audio','Swap in a {service} truth or joke','Close on a clean brand frame'],'Follow for more. We post {service} every day.',10,2,'Attract','People','ent',['tiktok','instagram']],
+['faq','Comment reply','Someone asked: "Is {service} worth it for {client}?"','Reply-to-comment video',['Show the comment on screen','Answer in one sentence, then give one example','Invite the next question'],'Drop your question and I will answer it next.',6,7,'Engage','Transparency','mix',['tiktok','instagram','youtube','x']],
+['fail','Failure story','I lost a client because of {pain}','Story-driven talking head',['Set the scene in one line','What went wrong and what it cost','The rule you follow now'],'Save this before your next project.',7,9,'Engage','Transparency','mix',['linkedin','instagram','tiktok','x']],
+['tut','30-second tutorial','Do this in {tool} in 30 seconds','Screen recording with captions',['Show the finished result first','Three quick steps with on-screen keys','Point to the longer tutorial'],'Follow for one {tool} trick every day.',8,6,'Attract','Process','edu',['tiktok','instagram','youtube']],
+['frame','Framework carousel','The 4-step {service} framework I use for every client','Carousel, 7 to 9 slides',['Slide 1: bold promise and who it is for','Slides 2 to 7: one step per slide with a visual','Last slide: recap and the offer'],'Save for later and send it to your team.',6,7,'Engage','Perspective','edu',['linkedin','instagram']],
+['audit','Live audit','I audit your {deliverable} in 60 seconds','Screen-share critique',['Pick a real example with permission','Score it on three criteria out loud','Show the fixed version'],'Want yours reviewed? Comment "AUDIT".',7,8,'Capture','Proof','mix',['tiktok','instagram','linkedin','youtube']],
+['test','Client testimonial','"{result}" in the client\'s own words','Testimonial clip with captions',['Open on the strongest sentence','Cut to the work you delivered','Close on a simple result card'],'Ready for the same? Book a call.',3,10,'Convert','Proof','edu',['linkedin','instagram','youtube']],
+['poll','Debate or poll','Which works better for {client}? Pick one.','Two-option clip with a poll sticker',['Show both options side by side','Give each a one-line case','Ask followers to vote and explain why'],'Vote now. I will break down the winner tomorrow.',8,4,'Engage','Perspective','ent',['instagram','x','linkedin','tiktok']],
+['work','Workshop invite','Free live workshop: fix {pain} in 45 minutes','Event teaser',['Promise one outcome','Show the three-part agenda','State the date and the seat limit'],'Reserve a seat. Link in bio.',3,8,'Capture','People','edu',['linkedin','instagram','youtube']],
+['story','Founder story','Why I started {brand} and what almost made me quit','Talking head, warm lighting',['The moment it started','The turning point','What you stand for now'],'Follow if this sounds like your story.',5,9,'Engage','People','mix',['linkedin','instagram','youtube']],
+['metr','Results breakdown','Exactly how we got {result} for {client}','Screen walkthrough of real numbers',['Show the starting number','Walk through the three changes','Show the end number and the timeline'],'DM "RESULTS" and I will share the template.',4,9,'Convert','Proof','edu',['linkedin','youtube','x']],
+['chal','7-day challenge','7 days to fix {pain}. Join the challenge.','Daily series',['Day 1: the promise and the rules','Daily five-minute action','Community check-in thread'],'Comment "IN" to join.',8,6,'Capture','People','mix',['instagram','tiktok','x']],
+['stack','Tool stack reveal','The exact {service} tools I use and what I dropped','Desk or screen tour',['Show each tool for one second with its price','Say what it replaced','Reveal the one tool worth paying for'],'Want the full stack list? Comment "STACK".',6,6,'Capture','Transparency','edu',['youtube','instagram','tiktok','linkedin']],
+['m1','Same script, three styles','One script, three animation styles. Which one converts?','Triple split screen',['Show the same 5-second script in flat, 3D and kinetic type','Overlay the watch time you saw for each style','Reveal your pick and the reason'],'Vote in the comments. I will animate the winner.',8,6,'Attract','Perspective','mix',['tiktok','instagram','youtube','linkedin'],'motion'],
+['m2','Easing fix','Your animation feels cheap because of this one curve','Graph editor screen recording',['Show linear motion next to eased motion','Open the graph editor and drag the handle','Play both back to back'],'Follow for one motion rule a day.',8,6,'Attract','Process','edu',['tiktok','instagram','youtube','x'],'motion'],
+['m3','Frame-by-frame breakdown','Breaking down a 5-second logo sting frame by frame','Slow-motion breakdown',['Play it once at full speed','Step through the keyframes with labels','Show the timing: frames and easing'],'Which logo should I break down next?',6,7,'Engage','Process','edu',['instagram','youtube','linkedin','tiktok'],'motion'],
+['m4','Static vs motion ad test','Static ad vs 3-second motion ad. Real numbers.','Side-by-side with a metrics card',['Show both creatives','Show CTR and hold rate for each, using your own data','Say what you would test next'],'DM "MOTION" for the test template.',6,9,'Convert','Proof','edu',['linkedin','instagram','youtube'],'motion'],
+['m5','Storyboard to final','From scribble to final frame in 45 seconds','Storyboard-to-animation morph',['Start with rough thumbnails','Cut through styleframes and the animatic','Land on the final render'],'Want your idea storyboarded? Comment "BOARD".',6,7,'Engage','Process','mix',['tiktok','instagram','youtube'],'motion'],
+['m6','Satisfying loop','A loop you cannot stop watching','Seamless 6-second loop',['One smooth object motion with no text for the first 2 seconds','Add a subtle brand mark at the end','Make the last frame match the first'],'Follow for a new loop every day.',10,2,'Attract','People','ent',['tiktok','instagram','x'],'motion'],
+['m7','Free animated pack','Free pack: 10 animated icons for your next deck','Preview reel',['Show all 10 in a 6-second reel','Drop one into a slide live','Give the keyword to claim it'],'Comment "PACK" and I will send the link.',7,5,'Capture','Proof','edu',['instagram','tiktok','linkedin','x'],'motion'],
+['m8','Brand intro teardown','Why this famous brand intro works, and what to steal','Annotated teardown',['Play the intro once','Annotate timing, easing and sound','Give three rules to copy'],'Which brand intro should I tear down next?',8,5,'Attract','Perspective','edu',['tiktok','instagram','youtube','linkedin'],'motion'],
+['m9','Explainer script teardown','The 60-second explainer structure that holds attention','Script on screen synced to animation',['Hook, problem, product, proof, CTA with timestamps','Show the matching animation beat for each','Give away the script template'],'Comment "SCRIPT" and I will send the template.',5,8,'Capture','Process','edu',['linkedin','youtube','instagram'],'motion']
+];
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='reach-copilot-v1';
+const DEF={niche:'motion',customNiche:'',platforms:['instagram','tiktok','linkedin'],mix:50,edu:40,sell:30,stage:'all',count:9,seed:1,tab:'ideas',
+ brand:{name:'',offer:'',client:'',usp:'',mission:'',tones:[],use:'',avoid:'',proof:'',magnet:'',c1:'#5a4df0',c2:'#151a2d',c3:'#f5a623'},
+ saved:[],checks:{},rates:{eng:4,lead:8,call:15,close:25},reach:50000,posts:5,chat:[],personasAI:null,funnelAI:null,planSeed:1};
+let state=JSON.parse(JSON.stringify(DEF));
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)state={...state,...s,brand:{...state.brand,...(s.brand||{})},rates:{...state.rates,...(s.rates||{})}}}catch(e){}
+let ideas=[],plan=[],busy={},sample=null,dlcap=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+
+/* ---------- helpers ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
+function ctx(){
+  const b=state.brand;let n;
+  if(state.niche==='custom'){const nm=state.customNiche.trim()||'your niche';n={label:nm,service:nm,deliverable:'signature project',tool:'your main tool',client:'your ideal clients',result:'a clear, measurable win',pains:['slow results','unclear messaging','low trust from new leads'],roles:['Ideal client','Referral partner','Skeptical prospect'],magnets:['Starter checklist','Swipe file of 20 hooks','Free mini-audit']}}
+  else n={...NICHES[state.niche]};
+  if(b.client.trim())n.client=b.client.trim();
+  return n;
+}
+const fill=(s,c,pain)=>s.replace(/\{(\w+)\}/g,(m,k)=>k==='pain'?pain:k==='brand'?(state.brand.name.trim()||'my brand'):(c[k]??m));
+const pct=n=>Math.round(n);
+function mixDesc(m){return m<20?'Pure reach. Built to be shared by strangers. Expect big views and lower lead quality.':m<40?'Reach first, with one proof point to anchor each idea.':m<60?'Balanced. Hooks that travel, with enough substance to convert.':m<80?'Trust first. Slower growth and warmer leads.':'Authority play. Fewer views, buyers who already believe you.'}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied to clipboard');return}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'Copied to clipboard':'Copy was blocked. Select the text and copy it manually.')}catch(e){toast('Copy was blocked. Select the text and copy it manually.')}}
+function brandBrief(){const b=state.brand,c=ctx();const L=[];
+  L.push('Niche: '+c.label);
+  if(b.name)L.push('Brand: '+b.name);if(b.offer)L.push('Offer: '+b.offer);if(b.client)L.push('Ideal client: '+b.client);
+  if(b.usp)L.push('What makes us different: '+b.usp);if(b.mission)L.push('Mission: '+b.mission);
+  if(b.tones.length)L.push('Voice: '+b.tones.join(', '));if(b.use)L.push('Words to use: '+b.use);if(b.avoid)L.push('Words to avoid: '+b.avoid);
+  if(b.proof)L.push('Proof points: '+b.proof);if(b.magnet)L.push('Lead magnet or main CTA: '+b.magnet);
+  return L.join('\n')}
+function completeness(){const b=state.brand;const f=[b.name,b.offer,b.client,b.usp,b.mission,b.tones.length,b.use,b.avoid,b.proof,b.magnet];return Math.round(f.filter(Boolean).length/f.length*100)}
+
+/* ---------- idea engine ---------- */
+function gen(o={}){
+  const s={...state,...o},c=ctx(),rnd=rng(s.seed*7919+hash(s.niche+s.platforms.join()).length*31+(o.salt||0));
+  const plats=s.platforms.length?s.platforms:['instagram'];
+  const target=15+s.mix*.65;
+  const list=TPL.filter(t=>(!t[12]||t[12]===s.niche)&&(s.stage==='all'||t[8]===s.stage)).map(t=>{
+    const hit=t[11].filter(p=>plats.includes(p));
+    const p=hit.length?hit[Math.floor(rnd()*hit.length)]:plats[Math.floor(rnd()*plats.length)];
+    const lean=t[7]/(t[6]+t[7])*100;
+    const fit=100-Math.abs(lean-target)*1.6;
+    const score=fit*.55+(t[6]+t[7])*2+(hit.length?12:0)-Math.abs(STAGE_W[t[8]]-s.sell/100)*18-Math.abs(MODE_W[t[10]]-s.edu/100)*14+rnd()*14;
+    return{t,p,hit:!!hit.length,score}});
+  list.sort((a,b)=>b.score-a.score);
+  return list.slice(0,o.count||s.count).map(({t,p,hit})=>{
+    const pain=c.pains[Math.floor(rnd()*c.pains.length)];
+    const hook=fill(t[2],c,pain);
+    return{id:t[0]+'-'+p+'-'+hash(hook),title:t[1],hook,format:t[3],beats:t[4].map(b=>fill(b,c,pain)),cta:fill(t[5],c,pain),platform:p,stage:t[8],pillar:t[9],v:Math.max(1,t[6]-(hit?0:1)),t:t[7],src:'Built-in'}});
+}
+function ideaText(i){return `${i.title} (${PL[i.platform]?.n||i.platform}, ${i.stage}, ${i.pillar})\nHook: ${i.hook}\nFormat: ${i.format}\n${i.beats.map((b,n)=>`${n+1}. ${b}`).join('\n')}\nCTA: ${i.cta}`}
+function ideaCard(i,mode){
+  const p=PL[i.platform]||{n:i.platform,c:'#888'};const sv=state.saved.some(x=>x.id===i.id);
+  return `<article class="card idea" data-id="${esc(i.id)}">
+  <div class="tags"><span class="tag"><i class="dot" style="background:${p.c}"></i>${esc(p.n)}</span><span class="tag">${esc(i.stage)}</span><span class="tag">${esc(i.pillar)}</span><span class="tag src">${esc(i.src)}</span></div>
+  <h3>${esc(i.title)}</h3>
+  <div class="hook"><div class="lab">Hook</div><p>${esc(i.hook)}</p></div>
+  <div class="kv"><span class="lab">Format</span><span>${esc(i.format)}</span></div>
+  <div class="kv"><span class="lab">Beats</span><ol class="beats">${i.beats.map(b=>`<li>${esc(b)}</li>`).join('')}</ol></div>
+  <div class="kv"><span class="lab">Call to action</span><span>${esc(i.cta)}</span></div>
+  ${PL[i.platform]?`<div class="kv"><span class="lab">Adapt for ${esc(p.n)}</span><span class="muted">${esc(ADAPT[i.platform])}</span></div>`:''}
+  <div class="meters"><div class="meter v"><div class="meter-top"><span>Virality</span><span>${i.v*10}</span></div><div class="bar"><i style="width:${i.v*10}%"></i></div></div>
+  <div class="meter t"><div class="meter-top"><span>Trust</span><span>${i.t*10}</span></div><div class="bar"><i style="width:${i.t*10}%"></i></div></div></div>
+  <div class="idea-foot"><button class="btn sm" data-act="copy-idea" data-id="${esc(i.id)}" data-from="${mode}">Copy</button>
+  ${mode==='saved'?`<button class="btn sm" data-act="unsave" data-id="${esc(i.id)}">Remove</button>`:`<button class="btn sm ${sv?'on':''}" data-act="save" data-id="${esc(i.id)}">${sv?'Saved':'Save'}</button>`}</div>
+  </article>`}
+
+/* ---------- AI ---------- */
+function aiCtx(){const c=ctx();return `Niche: ${c.label}\nBrand brief:\n${brandBrief()}\nPlatforms: ${state.platforms.map(p=>PL[p].n).join(', ')||'any'}\nBalance: ${state.mix}% trust, ${100-state.mix}% virality. Educational (0) to entertaining (100): ${state.edu}. Soft (0) to direct sell (100): ${state.sell}. Funnel stage: ${state.stage}.`}
+async function aiJSON(prompt){const r=await sample.json(prompt,{cache:false});return r}
+const clip=(s,n)=>String(s??'').slice(0,n);
+function cleanIdea(x){const pf=Object.keys(PL).includes(x.platform)?x.platform:(state.platforms[0]||'instagram');
+  return{id:'ai-'+hash(String(x.hook)+Math.random()),title:clip(x.title,80)||'Idea',hook:clip(x.hook,200),format:clip(x.format,100),beats:(Array.isArray(x.beats)?x.beats:[]).slice(0,5).map(b=>clip(b,200)),cta:clip(x.cta,160),platform:pf,stage:STAGES.includes(x.stage)?x.stage:'Attract',pillar:PILLARS.includes(x.pillar)?x.pillar:'Perspective',v:Math.min(10,Math.max(1,Math.round(+x.virality)||5)),t:Math.min(10,Math.max(1,Math.round(+x.trust)||5)),src:'AI'}}
+async function aiIdeas(){
+  if(!sample||busy.ideas)return;busy.ideas=true;renderResults();
+  try{
+    const r=await aiJSON(`You are a senior social media strategist. Create ${state.count} specific content ideas for the brand below. Make each idea concrete to the niche, with a hook under 14 words, no filler and no invented statistics.\n\n${aiCtx()}\n\nRespond with JSON only: {"ideas":[{"title":"","hook":"","platform":"one of ${Object.keys(PL).join('|')}","format":"","beats":["","",""],"cta":"","virality":1-10,"trust":1-10,"stage":"Attract|Engage|Capture|Convert","pillar":"Proof|Process|People|Perspective|Transparency"}]}. Match the requested virality-to-trust balance in the scores you give.`);
+    const arr=(Array.isArray(r)?r:r.ideas||[]).filter(x=>x&&x.hook).map(cleanIdea);
+    if(!arr.length)throw new Error('empty');ideas=arr;toast('AI ideas ready');
+  }catch(e){if(e&&e.code==='not_granted')toast('AI access was not granted');else toast('AI could not finish. Showing built-in ideas.')}
+  busy.ideas=false;renderResults()}
+
+/* ---------- navigation ---------- */
+const ICON={ideas:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',funnel:'<path d="M3 4h18l-7 8v6l-4 2v-8z"/>',trust:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',audience:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',brand:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a2.5 2.5 0 0 1 0-5c1.5 0 2-1 2-2"/>',advisor:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/>',saved:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
+const TABS=[['ideas','Content ideas','Generate hooks, formats and beats tuned to your niche, platforms and goals.'],['funnel','Lead funnel','Map content to each funnel stage and estimate the leads it can produce.'],['trust','Trust builder','Build the proof, process and transparency that make people buy.'],['audience','Target audience','Understand who you are talking to and what makes them act.'],['plan','Weekly plan','A balanced posting week built from your sliders and platforms.'],['brand','Brand identity','Tell the tool who you are so every idea sounds like you.'],['advisor','Pro advisor','Ask a senior strategist and see a live review of your setup.'],['saved','Saved ideas','Your shortlist, ready to copy or export.']];
+function renderNav(){$('#nav').innerHTML=TABS.map(([k,n])=>`<button data-act="tab" data-tab="${k}" ${state.tab===k?'aria-current="page"':''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg><span>${n}</span>${k==='saved'&&state.saved.length?`<span class="count">${state.saved.length}</span>`:''}</button>`).join('');updateSide()}
+function updateSide(){const p=completeness();$('#side-card').innerHTML=`<div class="row between"><b>Brand profile</b><b>${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div><p>${p<60?'Add brand details so ideas and AI advice match your voice.':'Good. Ideas and AI now use your brand details.'}</p><button class="btn sm" data-act="tab" data-tab="brand">${p<60?'Complete profile':'Edit profile'}</button>`}
+function renderNiche(){
+  const items=Object.entries(NICHES).map(([k,v])=>[k,v.label]).concat([['custom','Custom niche']]);
+  $('#niche-chips').innerHTML=items.map(([k,l])=>`<button class="chip" data-act="niche" data-k="${k}" aria-pressed="${state.niche===k}">${esc(l)}</button>`).join('');
+  $('#niche-note').textContent=state.niche==='motion'?'Default focus':'';
+  $('#custom-niche').innerHTML=state.niche==='custom'?`<div class="field"><label class="lab" for="custom-name">Your niche</label><input type="text" id="custom-name" value="${esc(state.customNiche)}" placeholder="e.g. Podcast production for founders"></div>`:'';
+}
+function renderAI(){const e=$('#ai-pill');e.innerHTML=`<i class="dot ${sample?'on':''}"></i><span>${sample?'AI ready':'AI unavailable here. Built-in engine on.'}</span>`}
+
+/* ---------- views ---------- */
+function platChips(){return Object.entries(PL).map(([k,p])=>`<button class="chip" data-act="plat" data-k="${k}" aria-pressed="${state.platforms.includes(k)}"><i class="dot" style="background:${p.c}"></i>${esc(p.n)}</button>`).join('')}
+function viewIdeas(){
+  const m=state.mix;
+  return `<div class="stack">
+  <section class="card"><div class="card-head"><div><h2>Content studio</h2><p>Set the balance, pick platforms, then generate. Built-in ideas update live as you move the sliders.</p></div></div>
+  <div class="stack">
+    <div><span class="lab">Platforms</span><div class="chips" id="plat-chips">${platChips()}</div></div>
+    <div class="mix-box">
+      <div class="row between"><span class="lab" style="margin:0">Virality vs trust</span><div class="chips">${[['Max reach',10,10],['Balanced',50,30],['Authority',80,40],['Lead gen',60,75]].map(([n,a,b])=>`<button class="chip" data-act="preset" data-a="${a}" data-b="${b}">${n}</button>`).join('')}</div></div>
+      <div class="mix-ends"><div class="mix-end v"><b id="vir-n">${100-m}%</b><span>Virality</span></div><div class="mix-end t r"><b id="tr-n">${m}%</b><span>Trust</span></div></div>
+      <input type="range" class="hero-slider" id="mix" min="0" max="100" value="${m}" aria-label="Virality versus trust">
+      <p class="mix-desc" id="mix-desc">${mixDesc(m)}</p>
+    </div>
+    <div class="two-sliders">
+      <div><label class="lab" for="edu">Educational vs entertaining</label><input type="range" id="edu" min="0" max="100" value="${state.edu}"><div class="s-ends"><span>Educational</span><span>Entertaining</span></div></div>
+      <div><label class="lab" for="sell">Soft vs direct sell</label><input type="range" id="sell" min="0" max="100" value="${state.sell}"><div class="s-ends"><span>Soft</span><span>Direct sell</span></div></div>
+    </div>
+    <div class="row between" style="align-items:flex-end;gap:20px">
+      <div><span class="lab">Funnel stage</span><div class="chips">${['all',...STAGES].map(s=>`<button class="chip" data-act="stage" data-k="${s}" aria-pressed="${state.stage===s}">${s==='all'?'All stages':s}</button>`).join('')}</div></div>
+      <div class="row"><div style="width:120px"><label class="lab" for="count">Ideas</label><select id="count">${[6,9,12,15].map(n=>`<option ${state.count===n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <button class="btn" data-act="shuffle">Shuffle</button><button class="btn primary" data-act="ai-ideas" id="ai-btn" ${sample?'':'disabled title="AI is not available in this view"'}>Generate with AI</button></div>
+    </div>
+  </div></section>
+  <section class="card"><div class="card-head" style="margin-bottom:16px"><div><h2>Platform playbook</h2><p>What each selected platform rewards right now. Use it to shape format and length.</p></div></div>
+    <div class="grid" id="meta">${metaCards()}</div></section>
+  <div id="results"></div></div>`}
+function metaCards(){if(!state.platforms.length)return '<p class="muted">Select a platform to see its playbook.</p>';
+  return state.platforms.map(k=>{const p=PL[k];return `<div class="meta-card"><div class="row between"><h3><i class="dot" style="background:${p.c};display:inline-block;margin-right:8px"></i>${esc(p.n)}</h3><span class="tag">${esc(p.lean)}</span></div>
+  <dl><dt>Format</dt><dd>${esc(p.fmt)}</dd><dt>Length</dt><dd>${esc(p.len)}</dd><dt>Hook rule</dt><dd>${esc(p.hook)}</dd><dt>Cadence</dt><dd>${esc(p.cad)}</dd><dt>Signals</dt><dd>${esc(p.sig)}</dd></dl>
+  <ul>${p.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`}).join('')}
+function renderResults(){const r=$('#results');if(!r)return;
+  r.innerHTML=`<div class="stack"><div class="results-head"><div><h2>${ideas.length} ideas for ${esc(ctx().label)}</h2><p class="muted small">Ranked by fit to your ${state.mix}% trust and ${100-state.mix}% virality balance.</p></div></div>
+  ${busy.ideas?'<div class="card empty"><span class="spin"></span><span>Claude is writing ideas for your brand</span></div>':ideas.length?`<div class="grid">${ideas.map(i=>ideaCard(i,'ideas')).join('')}</div>`:'<div class="card empty"><span>No ideas match these filters. Select a platform or switch the funnel stage to All.</span></div>'}</div>`;
+  const b=$('#ai-btn');if(b){b.disabled=!sample||busy.ideas}}
+
+function fnum(n){return n>=10?Math.round(n).toLocaleString():(Math.round(n*10)/10).toString()}
+function funnelNums(){const r=state.rates,a=+state.reach||0;const e=a*r.eng/100,l=e*r.lead/100,c=l*r.call/100,k=c*r.close/100;return[['Reach','Attract',a],['Engaged','Engage',e],['Leads','Capture',l],['Calls booked','Convert',c],['Clients','Convert',k]]}
+function funnelBars(){const n=funnelNums(),w=[100,78,58,40,26];return n.map(([l,s,v],i)=>`<div class="f-row"><div class="f-name">${l}<small>${s}</small></div><div class="f-track"><div class="f-bar" style="width:${w[i]}%;opacity:${1-i*.12}"></div></div><div class="f-val">${fnum(v)}</div></div>`).join('')}
+function viewFunnel(){const c=ctx(),b=state.brand;const kw=(c.label.split(' ')[0]||'GUIDE').toUpperCase().replace(/[^A-Z]/g,'')||'GUIDE';
+  const magnets=(state.funnelAI?.magnets?.length?state.funnelAI.magnets:[...(b.magnet?[b.magnet]:[]),...c.magnets]).slice(0,4);
+  const seq=state.funnelAI?.sequence?.length?state.funnelAI.sequence:[`Day 0: Deliver ${magnets[0]||'the resource'} and ask one question about their biggest ${c.service} problem.`,`Day 2: Send a short case study showing ${c.result} for ${c.client}.`,`Day 5: Offer a free 20-minute call and say who it is and is not for.`];
+  const rate=(k,l)=>`<div class="field"><label class="lab" for="r-${k}">${l}</label><input type="number" id="r-${k}" min="0" max="100" step="0.5" value="${state.rates[k]}"></div>`;
+  return `<div class="stack">
+  <section class="card"><div class="card-head"><div><h2>Funnel calculator</h2><p>Enter your monthly reach and conversion assumptions. The numbers below are estimates from your inputs, not benchmarks.</p></div></div>
+    <div class="rates"><div class="field"><label class="lab" for="reach">Monthly reach</label><input type="number" id="reach" min="0" step="1000" value="${state.reach}"></div>${rate('eng','Engage %')}${rate('lead','Lead %')}${rate('call','Call %')}${rate('close','Close %')}</div>
+    <div class="stack-sm" style="margin-top:24px" id="fbars">${funnelBars()}</div></section>
+  <div class="results-head"><div><h2>Funnel by stage</h2><p class="muted small">Content picked for ${state.platforms.map(p=>PL[p].n).join(', ')||'your platforms'} at your current balance.</p></div>
+  <button class="btn primary" data-act="funnel-ai" ${sample&&!busy.funnel?'':'disabled'}>${busy.funnel?'Working':'Personalise with AI'}</button></div>
+  <div class="grid-2">${STAGES.map((s,i)=>{const items=gen({stage:s,count:2,salt:i});const info=STAGE_INFO[s];
+    return `<section class="card stack"><div class="stage-head"><span class="stage-num">${i+1}</span><div><h3>${s}</h3><p class="muted small">${info.goal}</p></div></div>
+    <div class="kv"><span class="lab">Where</span><span>${info.where}</span></div><div class="kv"><span class="lab">Track</span><span>${info.kpi}</span></div>
+    <div class="stack-sm"><span class="lab" style="margin:0">Post this</span>${items.length?items.map(x=>`<div class="mini"><b>${esc(x.hook)}</b><span>${esc(PL[x.platform].n)} · ${esc(x.format)}</span></div>`).join(''):'<p class="muted small">Select a platform that supports this stage.</p>'}</div>
+    ${s==='Capture'?`<div class="stack-sm"><span class="lab" style="margin:0">Lead magnets</span><div class="chips">${magnets.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div><p class="small muted">DM keyword: <b>${esc(kw)}</b>. Ask people to comment it so you can send the link.</p></div>`:''}
+    ${s==='Convert'?`<div class="stack-sm"><span class="lab" style="margin:0">Follow-up sequence</span>${seq.map(m=>`<div class="mini"><span>${esc(m)}</span></div>`).join('')}</div>`:''}
+    </section>`}).join('')}</div></div>`}
+
+function pillarCounts(){const c={};PILLARS.forEach(p=>c[p]=0);state.saved.forEach(i=>{if(c[i.pillar]!=null)c[i.pillar]++});return c}
+function recMix(){const w=state.mix/100;const r={Proof:10+25*w,Process:15+10*w,People:20,Perspective:30-10*w,Transparency:5+15*w};const t=Object.values(r).reduce((a,b)=>a+b,0);const o={};for(const k in r)o[k]=r[k]/t*100;return o}
+const CHECKS=['Bio says who you help and the result you deliver','A pinned post shows your best result','Highlights or a series hold 3 or more case studies','Testimonials appear in your content, not only on your site','You reply to comments within an hour','Your face or voice appears in at least one post a week','Pricing or starting range is easy to find','A clear lead magnet sits in your bio link'];
+function viewTrust(){const c=ctx(),cnt=pillarCounts(),tot=Object.values(cnt).reduce((a,b)=>a+b,0),rec=recMix();const done=CHECKS.filter((_,i)=>state.checks[i]).length,sc=Math.round(done/CHECKS.length*100);
+  return `<div class="stack"><div class="grid-2">
+  <section class="card stack"><div class="card-head" style="margin:0"><div><h2>Trust score</h2><p>Based on the profile checklist.</p></div></div>
+    <div class="score"><div class="ring" style="--p:${sc}"><span>${sc}</span></div><p class="muted">${sc<40?'Visitors have little reason to believe you yet. Start with a pinned proof post.':sc<75?'A solid base. Close the gaps below to shorten the sales cycle.':'Strong. Keep proof fresh and keep replying fast.'}</p></div>
+    <div>${CHECKS.map((t,i)=>`<div class="check"><input type="checkbox" id="ck${i}" data-ck="${i}" ${state.checks[i]?'checked':''}><label for="ck${i}">${esc(t)}</label></div>`).join('')}</div></section>
+  <section class="card stack"><div class="card-head" style="margin:0"><div><h2>Content mix</h2><p>Recommended share of each trust pillar at ${state.mix}% trust. The marker shows what you have saved.</p></div></div>
+    <div class="stack-sm">${PILLARS.map(p=>{const planned=tot?cnt[p]/tot*100:0;return `<div class="mixrow"><span>${p}</span><div class="bar"><i style="width:${rec[p]}%;background:var(--trust)"></i>${tot?`<b style="left:calc(${Math.min(planned,99)}% - 1px)"></b>`:''}</div><span class="muted">${pct(rec[p])}% rec.</span></div>`}).join('')}</div>
+    <p class="small muted">${tot?`${tot} saved ideas counted.`:'Save ideas to compare your plan against the recommended mix.'}</p></section></div>
+  <div class="grid">${PILLARS.map(p=>`<section class="card stack"><div><h3>${p}</h3><p class="muted small">${PILLAR_INFO[p].d}</p></div><div class="stack-sm">${PILLAR_INFO[p].p.map(x=>`<div class="mini"><span>${esc(fill(x,c,c.pains[0]))}</span></div>`).join('')}</div><p class="small muted">${cnt[p]} saved</p></section>`).join('')}</div></div>`}
+
+function personas(){if(state.personasAI?.length)return state.personasAI;const c=ctx();
+  return c.roles.map((r,i)=>{const a=ARCH[i];const pain=c.pains[i%c.pains.length];return{role:r,tag:a.tag,wants:fill(a.wants,c,pain),fears:a.fears,obj:a.obj,plat:a.plat,resp:a.resp,angle:fill(a.angle,c,pain)}})}
+function viewAudience(){const c=ctx();const P=personas();
+  return `<div class="stack"><section class="card"><div class="card-head"><div><h2>Who you are talking to</h2><p>Describe your ideal client in the Brand tab and these personas adapt. Or let AI draft them from your brand brief.</p></div><button class="btn primary" data-act="persona-ai" ${sample&&!busy.persona?'':'disabled'}>${busy.persona?'Working':'Build personas with AI'}</button></div>
+  <div class="field"><label class="lab" for="aud-note">Ideal client in one sentence</label><input type="text" id="aud-note" value="${esc(state.brand.client)}" placeholder="${esc(c.client)}"></div></section>
+  <div class="grid">${P.map(p=>`<section class="card persona"><div class="row" style="flex-wrap:nowrap"><div class="avatar">${esc((p.role||'?').slice(0,2).toUpperCase())}</div><div><h3>${esc(p.role)}</h3><span class="small muted">${esc(p.tag||'')}</span></div></div>
+  <div class="kv"><span class="lab">Wants</span><span>${esc(p.wants)}</span></div><div class="kv"><span class="lab">Fears</span><span>${esc(p.fears)}</span></div><div class="kv"><span class="lab">Main objection</span><span>"${esc(String(p.obj).replace(/^"|"$/g,''))}"</span></div>
+  <div class="kv"><span class="lab">Hook angle</span><span>${esc(p.angle)}</span></div>
+  <div class="kv"><span class="lab">Responds to</span><ul>${(p.resp||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="tags">${(p.plat||[]).filter(k=>PL[k]).map(k=>`<span class="tag"><i class="dot" style="background:${PL[k].c}"></i>${esc(PL[k].n)}</span>`).join('')}</div></section>`).join('')}</div></div>`}
+
+function buildPlan(){const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const sets={3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]};const on=sets[state.posts]||sets[5];
+  let pool=gen({count:30,stage:'all',salt:state.planSeed*13,seed:state.planSeed});const used=new Set(),out=[];let last='';
+  on.forEach(d=>{let pick=pool.find(i=>!used.has(i.title)&&i.pillar!==last)||pool.find(i=>!used.has(i.title));if(pick){used.add(pick.title);last=pick.pillar}out.push({d,pick})});
+  if(state.sell>=30&&!out.some(o=>o.pick&&(o.pick.stage==='Capture'||o.pick.stage==='Convert'))){const alt=pool.find(i=>(i.stage==='Capture'||i.stage==='Convert')&&!used.has(i.title));if(alt&&out.length)out[out.length-1].pick=alt}
+  return days.map((n,d)=>({n,full:full[d],pick:(out.find(o=>o.d===d)||{}).pick||null}))}
+function viewPlan(){plan=buildPlan();
+  return `<section class="card"><div class="card-head"><div><h2>Your week</h2><p>Each post uses a different pillar and your platform mix. Capture or Convert posts appear when your sell slider is above 30.</p></div>
+  <div class="row"><div style="width:140px"><label class="lab" for="posts">Posts a week</label><select id="posts">${[3,4,5,6,7].map(n=>`<option ${state.posts===n?'selected':''}>${n}</option>`).join('')}</select></div><button class="btn" data-act="plan-shuffle">Shuffle</button><button class="btn primary" data-act="plan-save">Save all</button></div></div>
+  <div>${plan.map((d,i)=>d.pick?`<div class="day"><div class="day-name">${d.n}<small>${d.pick.stage}</small></div><div class="stack-sm" style="gap:6px"><div class="tags"><span class="tag"><i class="dot" style="background:${PL[d.pick.platform].c}"></i>${esc(PL[d.pick.platform].n)}</span><span class="tag">${esc(d.pick.pillar)}</span></div><h3>${esc(d.pick.title)}</h3><p class="muted">${esc(d.pick.hook)}</p></div><div class="day-act"><button class="btn sm" data-act="plan-copy" data-i="${i}">Copy</button></div></div>`:`<div class="day"><div class="day-name">${d.n}<small>Rest</small></div><div><h3>Engage only</h3><p class="muted">Reply to comments and DMs for 20 minutes. Send one lead magnet follow-up.</p></div><div></div></div>`).join('')}</div></section>`}
+
+function viewBrand(){const b=state.brand,f=(k,l,ph,full,ta)=>`<div class="field ${full?'full':''}"><label class="lab" for="b-${k}">${l}</label>${ta?`<textarea id="b-${k}" data-b="${k}" placeholder="${esc(ph)}">${esc(b[k])}</textarea>`:`<input type="text" id="b-${k}" data-b="${k}" value="${esc(b[k])}" placeholder="${esc(ph)}">`}</div>`;
+  return `<div class="split"><section class="card"><div class="card-head"><div><h2>Brand identity</h2><p>Everything here feeds the AI and shapes calls to action. Saved in this browser.</p></div></div>
+  <div class="form-grid">${f('name','Brand name','e.g. Northframe Studio')}${f('offer','Main offer','e.g. 30-second product explainers in 10 days')}${f('client','Ideal client','e.g. B2B SaaS founders with a Series A')}${f('magnet','Lead magnet or main CTA','e.g. Free motion brief template')}
+  ${f('usp','What makes you different','e.g. Every animation is storyboarded around one measurable goal',true,true)}${f('mission','Mission','Why you do this work',true,true)}${f('proof','Proof points','Results, client names, numbers you can share',true,true)}${f('use','Words to use','e.g. clarity, craft, results')}${f('avoid','Words to avoid','e.g. cheap, guru, hack')}
+  <div class="field full"><span class="lab">Voice</span><div class="chips">${Object.keys(TONES).map(t=>`<button class="chip" data-act="tone" data-k="${t}" aria-pressed="${b.tones.includes(t)}">${t}</button>`).join('')}</div></div>
+  <div class="field full"><span class="lab">Brand colors</span><div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><input type="color" id="b-c1" data-b="c1" value="${esc(b.c1)}" aria-label="Primary color"><input type="color" id="b-c2" data-b="c2" value="${esc(b.c2)}" aria-label="Secondary color"><input type="color" id="b-c3" data-b="c3" value="${esc(b.c3)}" aria-label="Accent color"></div></div></div></section>
+  <aside class="card stack sticky"><div class="row between"><h2>Brand brief</h2><b id="comp-n">${completeness()}%</b></div><div class="bar"><i id="comp-bar" style="width:${completeness()}%"></i></div>
+  <div class="brief" id="brief">${esc(brandBrief())}</div><div class="swatches" id="swatches"><i style="background:${esc(b.c1)}"></i><i style="background:${esc(b.c2)}"></i><i style="background:${esc(b.c3)}"></i></div>
+  ${b.tones.length?`<p class="small muted">${esc(b.tones.map(t=>TONES[t]).join(' '))}</p>`:''}<button class="btn" data-act="copy-brief">Copy brief</button></aside></div>`}
+
+function findings(){const F=[],b=state.brand,m=state.mix,P=state.platforms;
+  if(completeness()<50)F.push(['warn','Brand profile is thin','Under half the profile is filled in. Add your offer, ideal client and proof so ideas and AI advice stop being generic.']);
+  else F.push(['ok','Brand profile is solid','AI advice and calls to action use your brand details.']);
+  if(P.length>3)F.push(['warn','Too many platforms','You selected '+P.length+'. Most small teams grow faster by doing two platforms well for 90 days.']);
+  if(P.length===0)F.push(['warn','No platform selected','Pick at least one platform so ideas fit its format.']);
+  if(m<30&&!b.magnet.trim())F.push(['warn','Reach without a catch','You are optimising for virality but have no lead magnet. Add a CTA in the Brand tab or the views will not turn into leads.']);
+  if(m>75)F.push(['info','Trust-heavy mix','Authority content converts well but grows slowly. Add one reach post a week to feed the top of the funnel.']);
+  if(P.includes('linkedin')&&m<25)F.push(['info','LinkedIn rewards credibility','Pure trend content tends to underperform there. Lean the LinkedIn posts toward proof and perspective.']);
+  if(P.includes('tiktok')&&m>85)F.push(['info','TikTok favors hooks','A very high trust slider can slow discovery on TikTok. Use proof as the payoff of a strong hook.']);
+  if(state.sell>70)F.push(['warn','Heavy selling','Direct-sell posts work best as under a quarter of your output. Balance them with value content.']);
+  if(!state.saved.length)F.push(['info','Nothing saved yet','Save 5 ideas you would actually film this week.']);
+  const done=CHECKS.filter((_,i)=>state.checks[i]).length;if(done<4)F.push(['warn','Trust checklist is behind','Only '+done+' of '+CHECKS.length+' trust basics are in place. Pin a proof post first.']);
+  return F}
+const QUICK=['Which two platforms should I focus on first?','Review my positioning and tell me what is unclear.','Build a 30-day plan from my current settings.','How do I price my packages without scaring buyers?','Write 5 hooks that balance reach and trust.'];
+function viewAdvisor(){const F=findings();
+  return `<div class="split"><section class="card chat"><div class="card-head" style="margin:0"><div><h2>Ask your strategist</h2><p>Claude answers using your niche, brand brief and slider settings.</p></div><button class="btn sm" data-act="chat-clear">Clear chat</button></div>
+  <div class="chips">${QUICK.map(q=>`<button class="chip" data-act="quick" data-q="${esc(q)}" ${sample?'':'disabled'}>${esc(q)}</button>`).join('')}</div>
+  <div class="msgs" id="msgs">${msgsHTML()}</div>
+  <div class="composer"><textarea id="chat-in" placeholder="${sample?'Ask about strategy, offers, hooks, pricing':'AI is not available in this view'}" ${sample?'':'disabled'} aria-label="Message"></textarea><button class="btn primary" data-act="chat-send" id="chat-send" ${sample?'':'disabled'}>Send</button></div></section>
+  <aside class="card sticky"><div class="card-head" style="margin-bottom:12px"><div><h2>Strategy review</h2><p>Checked against your current setup.</p></div></div>${F.map(([l,t,d])=>`<div class="finding"><i class="sev ${l}"></i><div><b>${esc(t)}</b><p class="muted small">${esc(d)}</p></div></div>`).join('')}</aside></div>`}
+function msgsHTML(){return state.chat.length?state.chat.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}">${esc(m.content)}</div>`).join(''):`<div class="empty"><span>Ask a question or tap a prompt above. The advisor gives a clear recommendation first, then the reasoning.</span></div>`}
+async function send(text){text=text.trim();if(!text||!sample||busy.chat)return;busy.chat=true;
+  state.chat.push({role:'user',content:text});state.chat.push({role:'assistant',content:''});save();const box=$('#msgs');box.innerHTML=msgsHTML();box.scrollTop=box.scrollHeight;
+  const sys=`You are a senior social media and content strategist advising a ${ctx().label} business. Give the recommendation first, then 2 to 4 supporting points. Use plain text, short paragraphs and "-" bullets. No markdown headings or bold. Never invent statistics; label any benchmark as a rough rule of thumb.\n\n${aiCtx()}`;
+  const hist=state.chat.slice(0,-1).slice(-12).map(m=>({role:m.role,content:m.content}));hist[0]={role:'user',content:sys+'\n\nConversation:\n'+hist[0].content};
+  if(hist[0].role!=='user'){hist.shift()}
+  try{await sample(hist,{cache:false,onText:({text:t})=>{state.chat[state.chat.length-1].content=t;const b=$('#msgs');if(b){b.lastElementChild.textContent=t;b.scrollTop=b.scrollHeight}}})}
+  catch(e){state.chat[state.chat.length-1].content=e&&e.text?e.text:(e&&e.code==='rate_limited'?'Too many requests. Wait a moment and try again.':'The advisor could not answer. Try again.')}
+  busy.chat=false;save();const b=$('#msgs');if(b){b.innerHTML=msgsHTML();b.scrollTop=b.scrollHeight}}
+
+function viewSaved(){const s=state.saved;
+  if(!s.length)return `<section class="card empty"><h3>No saved ideas yet</h3><p>Save ideas from the Content ideas tab and they will collect here.</p><button class="btn primary" data-act="tab" data-tab="ideas">Browse ideas</button></section>`;
+  return `<div class="stack"><div class="results-head"><div><h2>${s.length} saved ideas</h2></div><div class="row"><button class="btn" data-act="copy-all">Copy all</button>${dlcap?'<button class="btn" data-act="dl">Download .md</button>':''}<button class="btn" data-act="clear-saved">Clear all</button></div></div><div class="grid">${s.map(i=>ideaCard(i,'saved')).join('')}</div></div>`}
+
+function render(){const t=TABS.find(x=>x[0]===state.tab)||TABS[0];$('#title').textContent=t[1];$('#sub').textContent=t[2];renderNav();renderNiche();renderAI();
+  const v={ideas:viewIdeas,funnel:viewFunnel,trust:viewTrust,audience:viewAudience,plan:viewPlan,brand:viewBrand,advisor:viewAdvisor,saved:viewSaved}[state.tab]||viewIdeas;
+  $('#view').innerHTML=v();if(state.tab==='ideas')renderResults();if(state.tab==='advisor'){const b=$('#msgs');if(b)b.scrollTop=b.scrollHeight}}
+function regen(){ideas=gen();save()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+  if(a==='tab'){state.tab=el.dataset.tab;save();render();window.scrollTo(0,0)}
+  else if(a==='niche'){state.niche=el.dataset.k;state.personasAI=null;state.funnelAI=null;regen();render()}
+  else if(a==='plat'){const k=el.dataset.k,i=state.platforms.indexOf(k);i>=0?state.platforms.splice(i,1):state.platforms.push(k);regen();$('#plat-chips').innerHTML=platChips();$('#meta').innerHTML=metaCards();renderResults()}
+  else if(a==='stage'){state.stage=el.dataset.k;regen();render()}
+  else if(a==='preset'){state.mix=+el.dataset.a;state.sell=+el.dataset.b;regen();render()}
+  else if(a==='shuffle'){state.seed++;regen();renderResults()}
+  else if(a==='ai-ideas')aiIdeas();
+  else if(a==='copy-idea'){const id=el.dataset.id;const i=[...ideas,...state.saved].find(x=>x.id===id);if(i)copy(ideaText(i))}
+  else if(a==='save'){const i=ideas.find(x=>x.id===el.dataset.id);if(i){const k=state.saved.findIndex(x=>x.id===i.id);k>=0?state.saved.splice(k,1):state.saved.push(i);save();renderNav();renderResults()}}
+  else if(a==='unsave'){state.saved=state.saved.filter(x=>x.id!==el.dataset.id);save();renderNav();render()}
+  else if(a==='clear-saved'){state.saved=[];save();render()}
+  else if(a==='copy-all')copy(state.saved.map(ideaText).join('\n\n'));
+  else if(a==='dl'){try{await dlcap.save({filename:'saved-ideas.md',data:'# Saved ideas\n\n'+state.saved.map(i=>'## '+i.title+'\n'+ideaText(i)).join('\n\n')});toast('Saved')}catch(err){if(err&&err.code!=='declined')toast('Download is not available here. Use Copy all.')}}
+  else if(a==='tone'){const t=el.dataset.k,l=state.brand.tones,i=l.indexOf(t);i>=0?l.splice(i,1):l.push(t);save();render()}
+  else if(a==='copy-brief')copy(brandBrief());
+  else if(a==='plan-shuffle'){state.planSeed++;save();render()}
+  else if(a==='plan-copy'){const d=plan[+el.dataset.i];if(d&&d.pick)copy(d.full+'\n'+ideaText(d.pick))}
+  else if(a==='plan-save'){plan.forEach(d=>{if(d.pick&&!state.saved.some(x=>x.id===d.pick.id))state.saved.push(d.pick)});save();renderNav();toast('Week saved to Saved ideas')}
+  else if(a==='chat-send'){const t=$('#chat-in');const v=t.value;t.value='';send(v)}
+  else if(a==='quick')send(el.dataset.q);
+  else if(a==='chat-clear'){state.chat=[];save();const b=$('#msgs');b.innerHTML=msgsHTML()}
+  else if(a==='persona-ai'&&sample){busy.persona=true;render();try{const r=await aiJSON(`You are a marketing strategist. Create 3 distinct buyer personas for this brand.\n\n${aiCtx()}\n\nRespond with JSON only: {"personas":[{"role":"","tag":"short archetype","wants":"","fears":"","obj":"main objection as a sentence","angle":"best hook angle","resp":["3 content types they respond to"],"plat":["from ${Object.keys(PL).join('|')}"]}]}`);
+    const arr=(r.personas||r).filter(x=>x&&x.role).slice(0,4).map(x=>({role:clip(x.role,60),tag:clip(x.tag,40),wants:clip(x.wants,200),fears:clip(x.fears,200),obj:clip(x.obj,200),angle:clip(x.angle,200),resp:(x.resp||[]).slice(0,4).map(s=>clip(s,60)),plat:(x.plat||[]).filter(k=>PL[k])}));if(arr.length){state.personasAI=arr;save()}else toast('AI returned no personas')}catch(err){toast('AI could not finish. Showing built-in personas.')}busy.persona=false;render()}
+  else if(a==='funnel-ai'&&sample){busy.funnel=true;render();try{const r=await aiJSON(`You are a lead generation strategist. For this brand propose 4 lead magnets and a 3-message follow-up sequence.\n\n${aiCtx()}\n\nRespond with JSON only: {"magnets":["4 short names"],"sequence":["Day 0: ...","Day 2: ...","Day 5: ..."]}`);
+    if(r&&r.magnets&&r.sequence){state.funnelAI={magnets:r.magnets.slice(0,4).map(s=>clip(s,80)),sequence:r.sequence.slice(0,3).map(s=>clip(s,300))};save()}else toast('AI returned an unexpected answer')}catch(err){toast('AI could not finish.')}busy.funnel=false;render()}
+});
+document.addEventListener('input',e=>{const t=e.target,id=t.id;
+  if(id==='mix'||id==='edu'||id==='sell'){state[id]=+t.value;if(id==='mix'){$('#vir-n').textContent=(100-state.mix)+'%';$('#tr-n').textContent=state.mix+'%';$('#mix-desc').textContent=mixDesc(state.mix)}
+    cancelAnimationFrame(input_raf);input_raf=requestAnimationFrame(()=>{regen();renderResults()})}
+  else if(id==='custom-name'){state.customNiche=t.value;save();clearTimeout(input_t);input_t=setTimeout(()=>{regen();render();const c=$('#custom-name');if(c){c.focus();c.setSelectionRange(c.value.length,c.value.length)}},500)}
+  else if(t.dataset.b){state.brand[t.dataset.b]=t.value;save();if($('#brief')){$('#brief').textContent=brandBrief();$('#comp-n').textContent=completeness()+'%';$('#comp-bar').style.width=completeness()+'%';const s=$('#swatches');if(s)[...s.children].forEach((x,i)=>x.style.background=state.brand['c'+(i+1)])}updateSide()}
+  else if(id==='aud-note'){state.brand.client=t.value;save();updateSide()}
+  else if(/^r-/.test(id)){state.rates[id.slice(2)]=Math.max(0,+t.value||0);save();$('#fbars').innerHTML=funnelBars()}
+  else if(id==='reach'){state.reach=Math.max(0,+t.value||0);save();$('#fbars').innerHTML=funnelBars()}});
+let input_raf=0,input_t=0;
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='count'){state.count=+t.value;regen();renderResults()}
+  else if(t.id==='posts'){state.posts=+t.value;save();render()}
+  else if(t.dataset.ck!=null){state.checks[t.dataset.ck]=t.checked;save();render()}
+  else if(t.id==='aud-note'){render()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='chat-in'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chat-send')?.click()}});
+
+regen();render();
+if(window.claude&&claude.use){
+  claude.use('sample').then(s=>{sample=s;renderAI();if(state.tab==='ideas'||state.tab==='advisor'||state.tab==='funnel'||state.tab==='audience')render()}).catch(()=>{});
+  claude.use('downloads').then(d=>{dlcap=d;if(state.tab==='saved')render()}).catch(()=>{});
+}
+</script></body></html>
